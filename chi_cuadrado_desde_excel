@@ -1,0 +1,54 @@
+import pandas as pd
+import numpy as np
+from tkinter import Tk, filedialog
+
+def chi_cuadrado_desde_excel():
+    
+    Tk().withdraw()
+
+    
+    ruta = filedialog.askopenfilename(
+        title="Selecciona el archivo Excel (.xlsx)",
+        filetypes=[("Archivos Excel", "*.xlsx *.xls")]
+    )
+
+    if not ruta:
+        print("No se seleccionó ningún archivo.")
+        return
+
+    
+    df = pd.read_excel(ruta, header=None)
+    print("\n=== Tabla de frecuencias observadas (O) ===")
+    print(df)
+
+    
+    O = df.to_numpy(dtype=float)
+
+    
+    total_filas = O.sum(axis=1)
+    total_columnas = O.sum(axis=0)
+    total_general = O.sum()
+
+    
+    E = np.zeros_like(O)
+    for i in range(O.shape[0]):
+        for j in range(O.shape[1]):
+            E[i, j] = (total_filas[i] * total_columnas[j]) / total_general
+
+    print("\n=== Valores esperados (E) ===")
+    print(pd.DataFrame(E))
+
+    
+    T = (O - E) ** 2 / E
+
+    print("\n=== Términos individuales ((O - E)^2 / E) ===")
+    print(pd.DataFrame(T))
+
+    
+    chi_total = T.sum().sum()
+
+    print("\n=== Resultado final ===")
+    print(f"Chi-Cuadrado total = {chi_total:.4f}")
+
+
+chi_cuadrado_desde_excel()
